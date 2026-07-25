@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "DecodeLabs Backend API",
+    "description": "Complete test suite for the DecodeLabs internship REST API. All endpoints, edge cases, and validation scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /api — Status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response has success: true\", () => pm.expect(pm.response.json().success).to.be.true);",
+              "pm.test(\"Message is 'API is running'\", () => pm.expect(pm.response.json().message).to.eql(\"API is running\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api",
+          "host": ["{{baseUrl}}"],
+          "path": ["api"]
+        },
+        "description": "Returns API status to confirm the server is running."
+      }
+    },
+    {
+      "name": "GET /api/items — List All",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response has success: true\", () => pm.expect(pm.response.json().success).to.be.true);",
+              "pm.test(\"Data is an array with 3 items\", () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data).to.be.an('array').with.lengthOf.at.least(3);",
+              "});",
+              "pm.test(\"Each item has id, name, createdAt\", () => {",
+              "  const items = pm.response.json().data;",
+              "  items.forEach(item => {",
+              "    pm.expect(item).to.have.all.keys('id', 'name', 'createdAt');",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items"]
+        },
+        "description": "Returns all stored items (3 seed items)."
+      }
+    },
+    {
+      "name": "GET /api/items/1 — Get by ID (found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response has success: true\", () => pm.expect(pm.response.json().success).to.be.true);",
+              "pm.test(\"Returns item with id 1\", () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data).to.be.an('object');",
+              "  pm.expect(data.id).to.eql(1);",
+              "  pm.expect(data.name).to.be.a('string');",
+              "  pm.expect(data.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items", "1"]
+        },
+        "description": "Returns a single item by valid ID."
+      }
+    },
+    {
+      "name": "GET /api/items/999 — Get by ID (not found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Response has success: false\", () => pm.expect(pm.response.json().success).to.be.false);",
+              "pm.test(\"Message is 'Item not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Item not found\"));",
+              "pm.test(\"Response has no data field\", () => pm.expect(pm.response.json().data).to.be.undefined);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items", "999"]
+        },
+        "description": "Returns 404 when item ID does not exist."
+      }
+    },
+    {
+      "name": "GET /api/items/abc — Invalid ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Response has success: false\", () => pm.expect(pm.response.json().success).to.be.false);",
+              "pm.test(\"Message indicates invalid ID\", () => pm.expect(pm.response.json().message).to.eql(\"Invalid item ID\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/abc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items", "abc"]
+        },
+        "description": "Returns 400 when ID is not a valid number."
+      }
+    },
+    {
+      "name": "POST /api/items — Create (valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response has success: true\", () => pm.expect(pm.response.json().success).to.be.true);",
+              "pm.test(\"Message is 'Item created successfully'\", () => pm.expect(pm.response.json().message).to.eql(\"Item created successfully\"));",
+              "pm.test(\"Created item has id, name, createdAt\", () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data).to.have.all.keys('id', 'name', 'createdAt');",
+              "  pm.expect(data.name).to.eql(\"Postman Test\");",
+              "});",
+              "pm.environment.set(\"createdItemId\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Postman Test\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items"]
+        },
+        "description": "Creates a new item. Saves the created ID to environment for subsequent tests."
+      }
+    },
+    {
+      "name": "POST /api/items — Missing name (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Response has success: false\", () => pm.expect(pm.response.json().success).to.be.false);",
+              "pm.test(\"Message is 'Name is required.'\", () => pm.expect(pm.response.json().message).to.eql(\"Name is required.\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items"]
+        },
+        "description": "Returns 400 when the request body is missing the name field."
+      }
+    },
+    {
+      "name": "POST /api/items — Empty name (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Response has success: false\", () => pm.expect(pm.response.json().success).to.be.false);",
+              "pm.test(\"Message is 'Name cannot be empty.'\", () => pm.expect(pm.response.json().message).to.eql(\"Name cannot be empty.\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items"]
+        },
+        "description": "Returns 400 when name is an empty string."
+      }
+    },
+    {
+      "name": "POST /api/items — Non-string name (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Response has success: false\", () => pm.expect(pm.response.json().success).to.be.false);",
+              "pm.test(\"Message is 'Name must be a string.'\", () => pm.expect(pm.response.json().message).to.eql(\"Name must be a string.\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": 123}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items"]
+        },
+        "description": "Returns 400 when name is not a string."
+      }
+    },
+    {
+      "name": "GET /api/items/{{createdItemId}} — Verify created item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Created item exists and has correct data\", () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data.id).to.eql(parseInt(pm.environment.get(\"createdItemId\")));",
+              "  pm.expect(data.name).to.eql(\"Postman Test\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "items", "{{createdItemId}}"]
+        },
+        "description": "Verifies the previously created item is persisted and accessible."
+      }
+    }
+  ]
+}
